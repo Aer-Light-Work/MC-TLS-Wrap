@@ -72,7 +72,7 @@ pip install ".[quic]"      # 含 QUIC 支持
 pip install ".[all]"       # 含所有功能
 ```
 
-> QUIC 模式需要 `aioquic` 库（基于 UDP + TLS 1.3）。
+> QUIC 模式需要 `aioquic ≥ 1.0` 库（基于 UDP + TLS 1.3）。
 
 ### 2. 生成证书
 
@@ -424,9 +424,11 @@ python main_quic_server.py \
 | `--key` | TLS 私钥路径 | (必填) |
 | `--ca` | 客户端 CA 证书 (mTLS) | 无 |
 | `--proxy-protocol` | 启用 Proxy Protocol v2 | 禁用 |
-| `--max-data` | QUIC 最大数据量 | `1048576` |
-| `--max-streams` | 最大并发流数 | `100` |
+| `--max-data` | 连接级流控上限(字节) | `1048576` |
+| `--buffer-size` | 中继缓冲区大小(字节) | `65536` |
 | `--idle-timeout` | 空闲超时 (秒) | `600` |
+
+> QUIC 侧已重写适配 **aioquic ≥ 1.x**：`max_streams` 由 aioquic 内部管理(默认 128，随 MAX_STREAMS 动态增长)，命令行不再提供 `--max-streams`。客户端与每个远程服务器维持**单条共享 QUIC 连接**，每条玩家 TCP 连接复用一条双向流。
 
 ### QUIC 客户端
 
@@ -444,6 +446,7 @@ python main_quic_client.py \
 | `--ignore-cert-check` | 跳过证书验证 | 禁用 |
 | `--client-cert` | mTLS 客户端证书 | 无 |
 | `--client-key` | mTLS 客户端私钥 | 无 |
+| `--buffer-size` | 中继缓冲区大小(字节) | `65536` |
 
 ### QUIC 部署拓扑
 

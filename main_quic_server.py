@@ -9,8 +9,8 @@ QUIC Wrapper 服务器入口
     python main_quic_server.py --cert certs/server.crt --key certs/server.key --proxy-protocol
 """
 
-import sys
 import signal
+import sys
 
 from quic_wrapper.quic_context import QuicConfig
 from quic_wrapper.quic_server import start_quic_server

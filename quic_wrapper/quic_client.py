@@ -10,17 +10,16 @@ QUIC客户端模块
 """
 
 import asyncio
-import socket
 import ssl
 from typing import Optional
 
 from aioquic.asyncio import QuicConnectionProtocol, connect
 from aioquic.quic.configuration import QuicConfiguration
-from aioquic.quic.connection import QuicConnection
-from aioquic.quic.events import StreamDataReceived, HandshakeCompleted, ConnectionTerminated
+from aioquic.quic.events import ConnectionTerminated, HandshakeCompleted, StreamDataReceived
 
 from tls_wrapper.utils import get_logger
-from .quic_context import QuicConfig, create_quic_ssl_context_client, get_alpn_protocol
+
+from .quic_context import QuicConfig, get_alpn_protocol
 
 logger = get_logger(__name__)
 

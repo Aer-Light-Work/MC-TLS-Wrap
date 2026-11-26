@@ -9,14 +9,14 @@
 """
 
 import argparse
-import sys
-import os
 import hashlib
+import os
+import sys
 
 # 将项目根目录加入 sys.path，以便导入 tls_wrapper 模块
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tls_wrapper.identity_store import IdentityStore, IdentityEntry
+from tls_wrapper.identity_store import IdentityEntry, IdentityStore
 from tls_wrapper.utils import get_logger
 
 logger = get_logger("identity_tool")
@@ -41,7 +41,7 @@ def extract_fingerprint(cert_path: str) -> str:
         ValueError: 无法解析证书。
     """
     from cryptography import x509
-    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives import serialization
 
     with open(cert_path, "rb") as f:
         cert_data = f.read()
@@ -224,8 +224,14 @@ def main() -> None:
 
     # add 子命令
     add_parser = subparsers.add_parser("add", help="添加/更新身份绑定")
-    add_parser.add_argument("--cert", default=None, help="客户端证书文件路径 (与 --fingerprint 二选一)")
-    add_parser.add_argument("--fingerprint", default=None, help="证书 SHA-256 指纹 (与 --cert 二选一)")
+    add_parser.add_argument(
+        "--cert", default=None,
+        help="客户端证书文件路径 (与 --fingerprint 二选一)",
+    )
+    add_parser.add_argument(
+        "--fingerprint", default=None,
+        help="证书 SHA-256 指纹 (与 --cert 二选一)",
+    )
     add_parser.add_argument("--user", action="append", default=[], help="允许的用户名 (可多次指定)")
     add_parser.add_argument("--uuid", action="append", default=[], help="允许的 UUID (可多次指定)")
     add_parser.add_argument("--owner", default=None, help="证书持有人名称")

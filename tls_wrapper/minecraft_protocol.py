@@ -13,10 +13,10 @@ Minecraft协议处理模块
 """
 
 import json
-import struct
 import socket
 import ssl
-from typing import Tuple, Optional
+import struct
+from typing import Optional, Tuple
 
 from .utils import get_logger
 
@@ -172,7 +172,7 @@ def read_packet(sock: socket.socket) -> bytes:
     return data
 
 
-def peek_handshake(sock: socket.socket) -> Optional[Tuple[HandshakeInfo, int]]:
+def peek_handshake(sock: socket.socket) -> Optional[Tuple["HandshakeInfo", int]]:
     """
     不消费数据的前提下，窥探 SSL/TLS 流中的第一个 Minecraft 握手包，
     返回 (HandshakeInfo, total_packet_size)。
@@ -394,7 +394,7 @@ def send_kick(sock: socket.socket, server_name: str = "Minecraft Server") -> Non
     chat_json = json.dumps(chat_component, ensure_ascii=False)
 
     send_packet(sock, LOGIN_DISCONNECT_PACKET_ID, write_string(chat_json))
-    logger.info(f"已发送踢出提示至明文连接")
+    logger.info("已发送踢出提示至明文连接")
 
 
 # ============================================

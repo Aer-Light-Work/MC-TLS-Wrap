@@ -22,30 +22,27 @@
 """
 
 import socket
-import struct
+import ssl
 from typing import Optional, Tuple
 
-from .utils import get_logger
 from .auth import (
+    OfflineResolver,
+    UUIDResolver,
+    build_kick_message_json,
     get_peer_cert_fingerprint,
     verify_username,
     verify_uuid,
-    build_kick_message_json,
-    OfflineResolver,
-    UUIDResolver,
 )
 from .identity_store import IdentityStore
 from .minecraft_protocol import (
-    read_packet,
-    send_packet,
+    LOGIN_DISCONNECT_PACKET_ID,
     parse_handshake,
     parse_login_start,
-    NEXT_STATE_LOGIN,
-    NEXT_STATE_STATUS,
-    LOGIN_START_PACKET_ID,
-    LOGIN_DISCONNECT_PACKET_ID,
+    read_packet,
+    send_packet,
     write_string,
 )
+from .utils import get_logger
 
 logger = get_logger(__name__)
 
@@ -82,7 +79,7 @@ class LoginInterceptorResult:
 
 
 def intercept_login(
-    tls_sock: socket.socket,
+    tls_sock: ssl.SSLSocket,
     identity_store: IdentityStore,
     uuid_resolver: Optional[UUIDResolver] = None,
 ) -> Tuple[Optional[LoginInterceptorResult], Optional[bytes], Optional[bytes]]:
@@ -219,6 +216,8 @@ def intercept_login(
             resolver = uuid_resolver or OfflineResolver()
             try:
                 claimed_uuid = resolver.resolve(username)
+                if claimed_uuid is None:
+                    raise ValueError("UUID 解析返回空结果")
             except Exception as e:
                 logger.error(f"UUID 解析失败: {e}")
                 kick_json = build_kick_message_json(

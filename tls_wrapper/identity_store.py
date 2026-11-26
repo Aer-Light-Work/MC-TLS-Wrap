@@ -22,7 +22,6 @@ identity_map.json 格式:
 
 import json
 import os
-import copy
 from typing import Optional
 
 from .utils import get_logger
@@ -312,7 +311,7 @@ class IdentityStore:
         errors: list[str] = []
 
         if not entry.fingerprint.startswith("sha256_"):
-            errors.append(f"指纹必须以 'sha256_' 开头")
+            errors.append("指纹必须以 'sha256_' 开头")
 
         if not entry.owner:
             errors.append("持有人名称不能为空")

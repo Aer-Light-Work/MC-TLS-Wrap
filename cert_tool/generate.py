@@ -9,18 +9,20 @@
 - 默认添加 localhost 和 127.0.0.1 到 SAN 中
 """
 
+import argparse
 import os
 import sys
-import argparse
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple, Union
 from datetime import datetime, timedelta
+from typing import List, Optional, Tuple, Union
 
 try:
     from cryptography import x509
-    from cryptography.x509.oid import NameOID, ExtendedKeyUsageOID
     from cryptography.hazmat.primitives import hashes, serialization
-    from cryptography.hazmat.primitives.asymmetric import rsa, ed25519, ec, utils
+
+    # ec/utils 在下方字符串类型别名中被引用，静态检查视为未用；此处仅探测可用性
+    from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa, utils  # noqa: F401
+    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
     CRYPTO_AVAILABLE = True
 except ImportError:
     CRYPTO_AVAILABLE = False
@@ -485,19 +487,25 @@ def interactive_generate() -> Tuple[CertificateConfig, Optional[CAConfig]]:
             except ValueError:
                 print("无效的数字，使用默认值")
     else:
-        print(f"  Ed25519 密钥长度固定为 256 位，无需指定")
+        print("  Ed25519 密钥长度固定为 256 位，无需指定")
 
     print()
 
     # 主题信息
     print("--- 主题信息 ---")
-    config.common_name = input(f"通用名称 (CN) [{config.common_name}]: ").strip() or config.common_name
-    config.organization = input(f"组织 (O) [{config.organization}]: ").strip() or config.organization
-    config.organization_unit = input(f"组织单位 (OU) [{config.organization_unit}]: ").strip() or config.organization_unit
+    config.common_name = input(
+        f"通用名称 (CN) [{config.common_name}]: "
+    ).strip() or config.common_name
+    config.organization = input(
+        f"组织 (O) [{config.organization}]: "
+    ).strip() or config.organization
+    config.organization_unit = input(
+        f"组织单位 (OU) [{config.organization_unit}]: "
+    ).strip() or config.organization_unit
     config.country = input(f"国家代码 (C) [{config.country}]: ").strip() or config.country
-    config.state = input(f"省/州 (ST) [可选]: ").strip() or config.state
-    config.locality = input(f"城市 (L) [可选]: ").strip() or config.locality
-    config.email = input(f"邮箱 [可选]: ").strip() or config.email
+    config.state = input("省/州 (ST) [可选]: ").strip() or config.state
+    config.locality = input("城市 (L) [可选]: ").strip() or config.locality
+    config.email = input("邮箱 [可选]: ").strip() or config.email
 
     print()
 
@@ -540,8 +548,12 @@ def interactive_generate() -> Tuple[CertificateConfig, Optional[CAConfig]]:
     if is_ca:
         config.cert_filename = "ca.crt"
         config.key_filename = "ca.key"
-    config.cert_filename = input(f"证书文件名 [{config.cert_filename}]: ").strip() or config.cert_filename
-    config.key_filename = input(f"私钥文件名 [{config.key_filename}]: ").strip() or config.key_filename
+    config.cert_filename = input(
+        f"证书文件名 [{config.cert_filename}]: "
+    ).strip() or config.cert_filename
+    config.key_filename = input(
+        f"私钥文件名 [{config.key_filename}]: "
+    ).strip() or config.key_filename
 
     return config, ca_config
 
@@ -726,7 +738,7 @@ def main() -> None:
             print(f"  -> 加载 CA 证书: {ca_config.ca_cert_path}")
             ca_cert = load_certificate(ca_config.ca_cert_path)
             ca_key = load_private_key(ca_config.ca_key_path)
-            print(f"  -> 由 CA 签发下级证书...")
+            print("  -> 由 CA 签发下级证书...")
             certificate, private_key = generate_certificate(config, ca_cert, ca_key)
         else:
             # 自签名证书
@@ -750,16 +762,16 @@ def main() -> None:
         if config.is_ca:
             print()
             print("使用此 CA 签发下级证书:")
-            print(f"  python -m cert_tool \\")
+            print("  python -m cert_tool \\")
             print(f"    --ca-cert {cert_path} \\")
             print(f"    --ca-key {key_path} \\")
-            print(f"    --cn my.server.com \\")
-            print(f"    --dns my.server.com \\")
-            print(f"    -o ./certs")
+            print("    --cn my.server.com \\")
+            print("    --dns my.server.com \\")
+            print("    -o ./certs")
         else:
             print()
             print("使用示例:")
-            print(f"  python main_server.py \\")
+            print("  python main_server.py \\")
             print(f"    --cert {cert_path} \\")
             print(f"    --key {key_path}")
         print("=" * 60)

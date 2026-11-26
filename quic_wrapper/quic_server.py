@@ -11,16 +11,15 @@ QUIC服务器模块
 
 import asyncio
 import socket
-from typing import Optional
 
 from aioquic.asyncio import QuicConnectionProtocol, serve
 from aioquic.quic.configuration import QuicConfiguration
-from aioquic.quic.connection import QuicConnection
-from aioquic.quic.events import StreamDataReceived, HandshakeCompleted, ConnectionTerminated
+from aioquic.quic.events import ConnectionTerminated, HandshakeCompleted, StreamDataReceived
 
-from tls_wrapper.utils import get_logger
 from tls_wrapper.proxy_protocol import send_proxy_protocol
-from .quic_context import QuicConfig, create_quic_ssl_context_server, get_alpn_protocol
+from tls_wrapper.utils import get_logger
+
+from .quic_context import QuicConfig, get_alpn_protocol
 
 logger = get_logger(__name__)
 
@@ -194,8 +193,7 @@ async def run_quic_server(config: QuicConfig) -> None:
 
     # 加载CA证书（如果提供）
     if config.ca_file:
-        with open(config.ca_file, "rb") as f:
-            quic_config.cafile = config.ca_file
+        quic_config.cafile = config.ca_file
 
     logger.info("QUIC 服务器启动中")
     logger.info(f"  监听: {config.listen_host}:{config.listen_port}")

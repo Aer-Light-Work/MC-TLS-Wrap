@@ -5,7 +5,6 @@ QUIC上下文管理模块
 协议参数配置和0-RTT支持。
 """
 
-import os
 import ssl
 from dataclasses import dataclass
 from typing import Optional

@@ -4,14 +4,18 @@
 
 import json
 import struct
-import pytest
-from tls_wrapper.minecraft_protocol import (
-    read_varint, write_varint,
-    read_string, write_string,
-    HandshakeInfo, parse_handshake,
-    KICK_MESSAGE_TEMPLATE, _make_status_json,
-)
 
+import pytest
+
+from tls_wrapper.minecraft_protocol import (
+    KICK_MESSAGE_TEMPLATE,
+    _make_status_json,
+    parse_handshake,
+    read_string,
+    read_varint,
+    write_string,
+    write_varint,
+)
 
 # ============================================
 # VarInt 编解码
@@ -69,7 +73,10 @@ class TestVarInt:
 
     def test_roundtrip_mc_handshake(self):
         """模拟 MC 握手包中常见的 VarInt 值"""
-        vals = [47, 340, 404, 477, 575, 754, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767]
+        vals = [
+            47, 340, 404, 477, 575, 754, 756, 757, 758, 759, 760,
+            761, 762, 763, 764, 765, 766, 767,
+        ]
         for v in vals:
             assert read_varint(write_varint(v))[0] == v
 
@@ -197,7 +204,6 @@ class TestTemplates:
 
     def test_send_kick_json_valid(self):
         """send_kick 生成的 JSON 应合法且 \\n 正确转义"""
-        from tls_wrapper.minecraft_protocol import send_kick
         # 实际使用 json.dumps 生成的结果
         msg = KICK_MESSAGE_TEMPLATE.format(server_name="Test")
         component = {"text": msg}

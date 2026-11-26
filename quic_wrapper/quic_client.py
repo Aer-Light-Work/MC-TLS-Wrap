@@ -116,7 +116,7 @@ async def run_quic_client(config: QuicConfig) -> None:
 
     logger.info("QUIC 客户端启动中")
     logger.info(f"  本地TCP监听: {config.listen_host}:{config.listen_port}")
-    logger.info(f"  远程QUIC服务器: {config.target_host}:{config.listen_port}")
+    logger.info(f"  远程QUIC服务器: {config.target_host}:{config.target_port}")
     logger.info(f"  ALPN: {get_alpn_protocol()}")
     logger.info(f"  0-RTT: {'启用' if config.zero_rtt else '禁用'}")
 
@@ -188,7 +188,7 @@ class McTcpProtocol(asyncio.Protocol):
             # 连接到QUIC服务器
             self._quic_protocol = await connect(
                 host=self.config.target_host,
-                port=self.config.listen_port,
+                port=self.config.target_port,
                 configuration=quic_config,
                 create_protocol=lambda *args, **kwargs: MinecraftQuicClientProtocol(
                     *args, config=self.config, **kwargs

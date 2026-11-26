@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "auth_mode": "username",
+  "identities": {
+    "sha256_cb0b5c8738e4ee2fc1e249abdb055f51987ee62afbd74dcb7439d217d35d2c05": {
+      "owner": "Ema__Sakuraba",
+      "allowed_users": [
+        "Ema__Sakuraba"
+      ],
+      "allowed_uuids": []
+    }
+  }
+}

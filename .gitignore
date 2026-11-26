@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# 证书与私钥（由 cert_tool 本地生成，勿入库）
+certs/
+
+# 编辑器
+.vscode/
+.idea/

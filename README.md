@@ -19,6 +19,7 @@
 - **Proxy Protocol v2** — 可选支持，后端可获取客户端真实 IP
 - **多线程连接处理** — 支持多玩家同时连接
 - **零依赖运行** — 核心功能仅需 Python 3.11+
+- **HTTPS 提示页（可选）** — 浏览器直连 TLS 端口时返回"这是 Minecraft 服务器"的网页提示
 
 ## 项目结构
 
@@ -173,6 +174,7 @@ python main_server.py --help
 | `--client-ca` | 客户端 CA 证书路径（验证客户端） | 系统默认 CA |
 | `--buffer-size` | 缓冲区大小(字节) | `65536` |
 | `--server-name` | 服务器名称（踢出/状态消息显示） | `Minecraft Server` |
+| `--https-status-page` | 浏览器访问时返回 HTTPS 提示页（ALPN 区分） | 禁用 |
 | `--log-level` | 日志级别 | `INFO` |
 | `--log-file` | 日志文件路径 | 仅控制台 |
 
@@ -227,6 +229,7 @@ python main_client.py --config config.example.client.toml
 | `proxy_protocol` | 向后端发送 PPv2 头部 | 否 |
 | `server_name` | 明文探测/踢出消息展示名 | 否 |
 | `allow_anonymous_ping` | 允许无证书 Ping 服务器列表 | 否（默认 true） |
+| `https_status_page` | 浏览器(ALPN=http/1.1)访问时返回 HTTPS 提示页 | 否（默认 false） |
 | `buffer_size` / `connect_timeout` | 中继缓冲区 / 后端连接超时 | 否（可用 `[defaults]`） |
 
 **客户端 `[[tunnel]]` 键：**
@@ -499,6 +502,40 @@ TLS Wrapper 服务器会自动检测连接类型：
 2. **登录请求**：发送踢出数据包（Login Disconnect），提示使用 TLS-Wrap
 
 踢出消息内容可通过 `--server-name` 自定义。
+
+## HTTPS 状态提示页（可选，默认关闭）
+
+Minecraft 服务器端口被浏览器直接访问时，通常只会得到"无法访问"的错误。
+开启本功能后，服务器会复用**同一套证书与端口**，通过 **ALPN** 自动区分两类客户端：
+
+- **浏览器**（TLS 握手中协商 `http/1.1`）→ 返回一个 HTTPS 提示网页：说明这是一个
+  受 TLS-Wrap 保护的 Minecraft 服务器，需要使用 TLS-Wrap 客户端连接
+- **TLS Wrapper 客户端**（不发送 ALPN）→ 照常走 Minecraft TLS 代理流程，互不影响
+
+```bash
+# 命令行（单隧道）
+python main_server.py --cert certs/server.crt --key certs/server.key --https-status-page
+```
+
+```toml
+# 配置文件（每隧道独立开关）
+[[tunnel]]
+name = "lobby"
+listen = "0.0.0.0:25565"
+target = "127.0.0.1:25565"
+cert = "certs/server.crt"
+key = "certs/server.key"
+https_status_page = true
+server_name = "Lobby"     # 提示页展示的服务器名
+```
+
+注意：
+
+- 提示页中显示的名称取自该隧道的 `server_name`（纯标准库实现，无额外依赖）
+- 与 mTLS 共存时：若该隧道原本 `mutual_tls=true` 且禁止匿名 Ping（`allow_anonymous_ping=false`），
+  开启提示页会将 TLS 层客户端证书降级为**可选**（否则无证书的浏览器无法握手）；
+  Minecraft 登录仍由身份映射（Login Interceptor）严格把关，安全性不受影响
+- 浏览器对 `https://` 端口的证书告警与自签证书策略一致，属预期行为
 
 ## 安全说明
 

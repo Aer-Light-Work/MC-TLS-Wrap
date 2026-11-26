@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 _SERVER_TUNNEL_KEYS = {
     "name", "listen", "target", "cert", "key", "mutual_tls", "client_ca",
     "allow_anonymous_ping", "identity_map", "server_name", "proxy_protocol",
-    "buffer_size", "connect_timeout",
+    "buffer_size", "connect_timeout", "https_status_page",
 }
 _CLIENT_TUNNEL_KEYS = {
     "name", "listen", "target", "ca_cert", "client_cert", "client_key",
@@ -48,6 +48,7 @@ class TunnelSpec:
     allow_anonymous_ping: bool = True
     identity_map_file: Optional[str] = None
     identity_store: Optional["IdentityStore"] = None  # 运行时加载的 IdentityStore 实例（非序列化）
+    https_status_page: bool = False  # 浏览器经 ALPN 访问时返回 HTTPS 提示页（默认关闭）
 
     # --- client 侧 TLS ---
     ca_file: Optional[str] = None
@@ -189,6 +190,7 @@ def _tunnel_from_dict(raw: Dict[str, Any], defaults: Dict[str, Any], mode: str,
         tunnel.allow_anonymous_ping = bool(pick("allow_anonymous_ping", True))
         tunnel.identity_map_file = pick("identity_map", None)
         tunnel.server_name = str(pick("server_name", "Minecraft Server"))
+        tunnel.https_status_page = bool(pick("https_status_page", False))
         if tunnel.identity_map_file:
             tunnel.identity_store = _load_identity_store(tunnel.identity_map_file, name)
     else:  # client
@@ -355,6 +357,8 @@ def parse_server_args(args: Optional[List[str]] = None) -> AppConfig:
                         help="禁止无证书客户端查询服务器列表（Ping），默认允许")
     parser.add_argument("--identity-map",
                         help="证书身份映射JSON文件路径（用于mTLS证书与Minecraft用户的绑定验证）")
+    parser.add_argument("--https-status-page", action="store_true", default=False,
+                        help="启用HTTPS状态提示页：浏览器(ALPN=http/1.1)访问该端口时返回提示页（默认关闭）")
     parser.add_argument("--log-file", help="日志输出文件路径（不指定则仅输出到控制台）")
 
     parsed = parser.parse_args(args)
@@ -385,6 +389,7 @@ def parse_server_args(args: Optional[List[str]] = None) -> AppConfig:
         proxy_protocol=parsed.proxy_protocol,
         buffer_size=parsed.buffer_size,
         server_name=parsed.server_name,
+        https_status_page=parsed.https_status_page,
     )
     if parsed.identity_map:
         tunnel.identity_store = _load_identity_store(parsed.identity_map, "cli")

@@ -30,8 +30,9 @@ mutual_tls = true                 # 要求客户端提供证书
 client_ca = "certs/ca.crt"        # 验证客户端证书所用 CA
 identity_map = "identity_map.json"  # 证书指纹 → Minecraft 用户 绑定
 proxy_protocol = true             # 向后端发送 PPv2 头部（传递真实 IP）
-server_name = "Lobby"             # 明文探测/踢出消息中展示的名字
+server_name = "Lobby"             # 明文探测/踢出消息与 HTTPS 提示页展示的名字
 allow_anonymous_ping = true       # 允许无证书客户端查询服务器列表(Ping)
+https_status_page = true          # 浏览器直接访问时返回 HTTPS 提示页（ALPN 区分，默认 false）
 
 # ── 隧道 2: 小游戏服（仅 TLS，不同端口，无身份验证） ──
 [[tunnel]]

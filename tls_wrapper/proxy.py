@@ -16,6 +16,7 @@ import threading
 from typing import Optional, Tuple
 
 from .config import AppConfig, TunnelSpec
+from .http_page import serve_status_page
 from .identity_store import IdentityStore
 from .minecraft_protocol import (
     handle_status_ping,
@@ -445,6 +446,7 @@ def run_server(config: AppConfig) -> None:
                 mutual_tls=tunnel.mutual_tls,
                 client_ca_file=tunnel.client_ca_file,
                 allow_anonymous_ping=tunnel.allow_anonymous_ping,
+                enable_https_page=tunnel.https_status_page,
             )
             server_sock = create_socket(
                 tunnel.listen_host, tunnel.listen_port, server=True
@@ -557,6 +559,11 @@ def _handle_server_connection(
             # TLS ClientHello → 正常的TLS代理流程
             tls_server_sock = wrap_socket_server(raw_sock, ssl_context)
             logger.info("[%s] TLS握手成功", tag)
+
+            # HTTPS 状态提示页：浏览器会协商 ALPN=http/1.1，TLS Wrapper 客户端不发送 ALPN
+            if tunnel.https_status_page and tls_server_sock.selected_alpn_protocol() == "http/1.1":
+                serve_status_page(tls_server_sock, tunnel.server_name)
+                return
 
             # 连接到本地Minecraft服务器
             target_sock = create_outgoing_socket(

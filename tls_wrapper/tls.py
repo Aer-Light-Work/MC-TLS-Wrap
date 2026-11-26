@@ -18,7 +18,8 @@ def create_ssl_context_server(certfile: str, keyfile: str,
                               cafile: Optional[str] = None,
                               mutual_tls: bool = False,
                               client_ca_file: Optional[str] = None,
-                              allow_anonymous_ping: bool = True) -> ssl.SSLContext:
+                              allow_anonymous_ping: bool = True,
+                              enable_https_page: bool = False) -> ssl.SSLContext:
     """
     创建服务器端SSL上下文
 
@@ -32,6 +33,9 @@ def create_ssl_context_server(certfile: str, keyfile: str,
                         如果cafile也为None，则使用系统CA。
         allow_anonymous_ping: 是否允许无证书客户端进行服务器列表查询（Ping）。
                                默认 True；关闭后 TLS 层即强制要求客户端证书。
+        enable_https_page: 是否启用 HTTPS 状态提示页。开启后通过 ALPN 区分
+                           浏览器（协商 http/1.1 → 返回提示页）与 TLS Wrapper
+                           客户端（无 ALPN → 正常 Minecraft 代理流程）。
 
     Returns:
         ssl.SSLContext: 配置好的SSL上下文对象
@@ -80,6 +84,17 @@ def create_ssl_context_server(certfile: str, keyfile: str,
             # 未提供CA文件：不验证客户端证书
             context.verify_mode = ssl.CERT_NONE  # 不验证客户端证书
             logger.info("服务器SSL上下文未启用客户端证书验证")
+
+        if enable_https_page:
+            # 仅广告 http/1.1：浏览器据此协商后返回静态提示页；
+            # TLS Wrapper 客户端不发送 ALPN，握手照常通过且 selected_alpn_protocol() 为 None。
+            context.set_alpn_protocols(["http/1.1"])
+            if mutual_tls and not allow_anonymous_ping:
+                # 强制客户端证书会挡住无证书的浏览器；降级为 OPTIONAL，
+                # Minecraft 登录仍由 Login Interceptor 严格把关
+                context.verify_mode = ssl.CERT_OPTIONAL
+                logger.info("HTTPS提示页已启用：mTLS 降级为可选证书（浏览器无证书也可访问提示页）")
+            logger.info("HTTPS状态提示页已启用（浏览器经 ALPN=http/1.1 返回提示页）")
 
         logger.info("服务器SSL上下文创建成功")
         return context

@@ -8,6 +8,7 @@ TLS Wrapper 客户端入口
     python main_client.py -s <远程服务器地址:端口>
     python main_client.py -s example.com:25565 -l 127.0.0.1:25565
     python main_client.py -s example.com:25565 --ca-cert certs/ca.crt
+    python main_client.py --config config.example.toml    # frp 风格多隧道
 """
 
 import sys
@@ -21,13 +22,13 @@ def main() -> None:
     """客户端主函数"""
     # 解析命令行参数
     config = parse_client_args()
-    
+
     # 设置日志系统
     setup_logging(config.log)
-    
+
     logger = get_logger("main")
     logger.info("TLS Wrapper 客户端启动中...")
-    
+
     try:
         # 运行客户端
         run_client(config)

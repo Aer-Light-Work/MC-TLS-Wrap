@@ -100,25 +100,35 @@ def create_socket(host: str, port: int, server: bool = False,
     return sock
 
 
-def create_outgoing_socket(host: str, port: int) -> socket.socket:
+def create_outgoing_socket(host: str, port: int, timeout: float = 10.0) -> socket.socket:
     """
     创建用于向外连接的TCP套接字（用于连接后端服务器）
     自动检测目标地址的IPv4/IPv6。
-    
+
     Args:
         host: 目标地址
         port: 目标端口
-        
+        timeout: 连接（含 DNS 解析后建立 TCP）超时秒数；连接成功后恢复阻塞模式
+
     Returns:
-        socket.socket: 已连接的套接字对象
+        socket.socket: 已连接的套接字对象（阻塞模式）
+
+    Raises:
+        OSError / socket.timeout: 连接失败或超时（超时时套接字已关闭，不泄漏）
     """
     logger = get_logger(__name__)
     family = _detect_address_family(host)
-    
+
     sock = socket.socket(family, socket.SOCK_STREAM)
     sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-    sock.connect((host, port))
-    
+    try:
+        sock.settimeout(timeout)
+        sock.connect((host, port))
+        sock.settimeout(None)  # 恢复阻塞，供中继 recv/sendall 使用
+    except OSError:
+        sock.close()
+        raise
+
     return sock
 
 

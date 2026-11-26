@@ -16,6 +16,7 @@ import sys
 
 from quic_wrapper.quic_client import start_quic_client
 from quic_wrapper.quic_context import QuicConfig
+from tls_wrapper.config import _parse_address
 from tls_wrapper.utils import get_logger
 
 
@@ -63,12 +64,6 @@ def parse_args() -> QuicConfig:
         help="QUIC最大数据量 (默认: 1048576)"
     )
     parser.add_argument(
-        "--max-streams",
-        type=int,
-        default=100,
-        help="最大并发流数 (默认: 100)"
-    )
-    parser.add_argument(
         "--idle-timeout",
         type=int,
         default=600,
@@ -77,8 +72,8 @@ def parse_args() -> QuicConfig:
     parser.add_argument(
         "--buffer-size",
         type=int,
-        default=8192,
-        help="缓冲区大小 (默认: 8192)"
+        default=65536,
+        help="缓冲区大小 (默认: 65536)"
     )
     parser.add_argument(
         "--log-level",
@@ -94,13 +89,14 @@ def parse_args() -> QuicConfig:
     args = parser.parse_args()
 
     # 解析地址
-    listen_host, listen_port = args.listen.rsplit(":", 1)
-    server_host, server_port = args.server.rsplit(":", 1)
+    # 解析地址（复用 _parse_address，支持 IPv6，端口已是 int）
+    listen_host, listen_port = _parse_address(args.listen)
+    server_host, server_port = _parse_address(args.server)
 
     # 日志设置
     import logging
     import os
-    handlers = [logging.StreamHandler()]
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
     if args.log_file:
         log_dir = os.path.dirname(args.log_file)
         if log_dir:
@@ -125,7 +121,6 @@ def parse_args() -> QuicConfig:
         client_cert_file=args.client_cert,
         client_key_file=args.client_key,
         max_data=args.max_data,
-        max_streams=args.max_streams,
         idle_timeout=args.idle_timeout,
         buffer_size=args.buffer_size,
     )

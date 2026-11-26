@@ -527,9 +527,9 @@ quic = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aioquic", marker = "extra == 'all'", specifier = ">=0.9.0" },
-    { name = "aioquic", marker = "extra == 'dev'", specifier = ">=0.9.0" },
-    { name = "aioquic", marker = "extra == 'quic'", specifier = ">=0.9.0" },
+    { name = "aioquic", marker = "extra == 'all'", specifier = ">=1.0.0" },
+    { name = "aioquic", marker = "extra == 'dev'", specifier = ">=1.0.0" },
+    { name = "aioquic", marker = "extra == 'quic'", specifier = ">=1.0.0" },
     { name = "cryptography", marker = "extra == 'all'", specifier = ">=41.0.0" },
     { name = "cryptography", marker = "extra == 'cert'", specifier = ">=41.0.0" },
     { name = "cryptography", marker = "extra == 'dev'", specifier = ">=41.0.0" },

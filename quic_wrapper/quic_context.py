@@ -1,13 +1,16 @@
 """
-QUIC上下文管理模块
+QUIC 上下文管理模块
 
-负责创建和配置QUIC协议的上下文，包括TLS证书加载、
-协议参数配置和0-RTT支持。
+集中定义 QUIC 配置数据类，并提供针对 aioquic 1.x 的 QuicConfiguration
+构造器（server / client）。aioquic 的 TLS 由 QuicConfiguration 承载，
+不再使用标准库 ssl.SSLContext。
 """
 
 import ssl
 from dataclasses import dataclass
 from typing import Optional
+
+from aioquic.quic.configuration import QuicConfiguration
 
 from tls_wrapper.utils import get_logger
 
@@ -16,134 +19,92 @@ logger = get_logger(__name__)
 
 @dataclass
 class QuicConfig:
-    """QUIC协议配置"""
+    """QUIC 隧道配置（单条 listen→target）"""
+
     # 证书
     cert_file: Optional[str] = None       # 服务器证书路径
     key_file: Optional[str] = None        # 服务器私钥路径
-    ca_file: Optional[str] = None         # CA证书路径（验证对端）
+    ca_file: Optional[str] = None         # CA 证书路径（验证对端）
 
     # 地址
     listen_host: str = "0.0.0.0"
-    listen_port: int = 4433               # QUIC默认端口
+    listen_port: int = 4433               # QUIC 默认 UDP 端口
     target_host: str = "127.0.0.1"
-    target_port: int = 25565              # 转发到的MC服务器端口
+    target_port: int = 25565              # 转发到的 MC 服务器端口（server）/ 远程 QUIC（client）
 
-    # QUIC参数
-    max_data: int = 1_048_576             # 最大数据量
-    max_stream_data: int = 131_072        # 单流最大数据量
-    max_streams: int = 100                # 最大并发流数
-    idle_timeout: int = 600               # 空闲超时（秒）
-    zero_rtt: bool = False                # 是否启用0-RTT
+    # QUIC 参数（均为 aioquic 1.x QuicConfiguration 有效字段）
+    max_data: int = 1_048_576             # 连接级流控上限
+    max_stream_data: int = 131_072        # 单流流控上限
+    idle_timeout: float = 600.0           # 空闲超时（秒）
 
-    # 缓冲区
-    buffer_size: int = 8192
+    # 中继缓冲区
+    buffer_size: int = 65536
 
-    # Proxy Protocol
-    proxy_protocol: bool = False          # 是否启用Proxy Protocol v2
+    # Proxy Protocol v2
+    proxy_protocol: bool = False
 
-    # 客户端mTLS
+    # mTLS：客户端出示证书；服务器端用 ca_file 验证客户端
     client_cert_file: Optional[str] = None
     client_key_file: Optional[str] = None
 
-    # 客户端跳过验证
+    # 客户端跳过服务器证书校验（不安全）
     ignore_cert_check: bool = False
 
 
-def create_quic_ssl_context_server(
-    cert_file: str,
-    key_file: str,
-    ca_file: Optional[str] = None,
-) -> ssl.SSLContext:
-    """
-    创建QUIC服务器端SSL上下文
-
-    QUIC要求TLS 1.3，SSL上下文用于QUIC的TLS握手。
-    注意：QUIC的TLS握手由aioquic库处理，但证书通过SSL上下文传递。
-
-    Args:
-        cert_file: 服务器证书路径
-        key_file: 服务器私钥路径
-        ca_file: CA证书路径（用于验证客户端证书）
-
-    Returns:
-        ssl.SSLContext: 配置好的SSL上下文
-    """
-    logger.info("创建QUIC服务器端SSL上下文")
-
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
-    ctx.maximum_version = ssl.TLSVersion.TLSv1_3
-
-    # 加载证书链
-    ctx.load_cert_chain(cert_file, key_file)
-
-    # 客户端证书验证
-    if ca_file:
-        ctx.load_verify_locations(ca_file)
-        ctx.verify_mode = ssl.CERT_OPTIONAL
-        logger.info("已启用客户端证书验证（可选）")
-    else:
-        ctx.verify_mode = ssl.CERT_NONE
-
-    logger.info("QUIC服务器端SSL上下文创建成功")
-    return ctx
-
-
-def create_quic_ssl_context_client(
-    ca_file: Optional[str] = None,
-    verify: bool = True,
-    client_cert_file: Optional[str] = None,
-    client_key_file: Optional[str] = None,
-) -> ssl.SSLContext:
-    """
-    创建QUIC客户端SSL上下文
-
-    Args:
-        ca_file: CA证书路径（验证服务器）
-        verify: 是否验证服务器证书
-        client_cert_file: 客户端证书路径（mTLS）
-        client_key_file: 客户端私钥路径（mTLS）
-
-    Returns:
-        ssl.SSLContext: 配置好的SSL上下文
-    """
-    logger.info("创建QUIC客户端SSL上下文")
-
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
-    ctx.maximum_version = ssl.TLSVersion.TLSv1_3
-
-    if verify:
-        if ca_file:
-            ctx.load_verify_locations(ca_file)
-            logger.info("已加载CA证书进行服务器验证")
-        else:
-            ctx.load_default_certs()
-            logger.info("使用系统默认CA证书验证服务器")
-        ctx.check_hostname = True
-        ctx.verify_mode = ssl.CERT_REQUIRED
-    else:
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-        logger.warning("跳过服务器证书验证（不安全，仅用于测试）")
-
-    # mTLS客户端证书
-    if client_cert_file:
-        keyfile = client_key_file or None
-        ctx.load_cert_chain(client_cert_file, keyfile)
-        logger.info(f"已加载客户端证书: {client_cert_file}")
-
-    logger.info("QUIC客户端SSL上下文创建成功")
-    return ctx
-
-
 def get_alpn_protocol() -> str:
-    """
-    返回QUIC协商使用的ALPN协议标识
-
-    对于Minecraft使用自定义ALPN标识，以便区分普通HTTPS流量
-
-    Returns:
-        str: ALPN协议标识
-    """
+    """返回 QUIC 协商使用的自定义 ALPN 标识（区分普通 HTTPS 流量）。"""
     return "minecraft-quic"
+
+
+def build_server_configuration(cfg: QuicConfig) -> QuicConfiguration:
+    """
+    构造 aioquic 服务器端 QuicConfiguration。
+
+    要求 cert_file/key_file 存在；若配置了 ca_file 则加载用于验证客户端证书（mTLS）。
+    """
+    if not cfg.cert_file or not cfg.key_file:
+        raise ValueError("QUIC 服务器需要 cert_file 与 key_file")
+
+    quic_config = QuicConfiguration(
+        is_client=False,
+        alpn_protocols=[get_alpn_protocol()],
+        max_data=cfg.max_data,
+        max_stream_data=cfg.max_stream_data,
+        idle_timeout=cfg.idle_timeout,
+    )
+    quic_config.load_cert_chain(cfg.cert_file, cfg.key_file)
+
+    if cfg.ca_file:
+        # 服务器侧验证客户端证书（mTLS）
+        quic_config.load_verify_locations(cafile=cfg.ca_file)
+
+    return quic_config
+
+
+def build_client_configuration(cfg: QuicConfig) -> QuicConfiguration:
+    """
+    构造 aioquic 客户端 QuicConfiguration。
+
+    server_name 用于 SNI 与证书主机名校验（默认取 target_host）。
+    ignore_cert_check=True 时跳过服务器证书校验；否则用 ca_file（或系统 CA）验证。
+    """
+    quic_config = QuicConfiguration(
+        is_client=True,
+        alpn_protocols=[get_alpn_protocol()],
+        max_data=cfg.max_data,
+        max_stream_data=cfg.max_stream_data,
+        idle_timeout=cfg.idle_timeout,
+        server_name=cfg.target_host,
+    )
+
+    if cfg.ignore_cert_check:
+        quic_config.verify_mode = ssl.CERT_NONE
+        logger.warning("跳过服务器证书验证（不安全，仅用于测试）")
+    elif cfg.ca_file:
+        quic_config.load_verify_locations(cafile=cfg.ca_file)
+
+    # 客户端 mTLS：出示客户端证书
+    if cfg.client_cert_file and cfg.client_key_file:
+        quic_config.load_cert_chain(cfg.client_cert_file, cfg.client_key_file)
+
+    return quic_config

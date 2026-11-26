@@ -34,17 +34,17 @@ cert = [
 ]
 # QUIC 支持需要 aioquic 库
 quic = [
-    "aioquic>=0.9.0",
+    "aioquic>=1.0.0",
 ]
 # 完整安装（包含所有可选功能）
 all = [
     "cryptography>=41.0.0",
-    "aioquic>=0.9.0",
+    "aioquic>=1.0.0",
 ]
 # 开发依赖
 dev = [
     "cryptography>=41.0.0",
-    "aioquic>=0.9.0",
+    "aioquic>=1.0.0",
     "pytest>=7.0",
     "mypy>=1.0",
     "ruff>=0.1.0",

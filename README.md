@@ -18,7 +18,7 @@
 - **自签名证书生成** — 内置 CLI 工具，支持自定义 SAN/DNS 扩展
 - **Proxy Protocol v2** — 可选支持，后端可获取客户端真实 IP
 - **多线程连接处理** — 支持多玩家同时连接
-- **零依赖运行** — 核心功能仅需 Python 3.10+
+- **零依赖运行** — 核心功能仅需 Python 3.11+
 
 ## 项目结构
 
@@ -63,7 +63,7 @@ pip install ".[cert]"
 pip install -e ".[dev]"
 ```
 
-> 核心代理功能不需要额外依赖（Python 3.10+ 自带 `ssl` 模块），`cryptography` 仅用于证书生成工具。
+> 核心代理功能不需要额外依赖（Python 3.11+ 自带 `ssl` 模块），`cryptography` 仅用于证书生成工具。
 
 ### 安装 QUIC 支持
 
@@ -146,7 +146,7 @@ python main_server.py --help
 | `--proxy-protocol` | 启用 Proxy Protocol v2 | 禁用 |
 | `--mutual-tls` | 启用双向 TLS 验证 (mTLS) | 禁用 |
 | `--client-ca` | 客户端 CA 证书路径（验证客户端） | 系统默认 CA |
-| `--buffer-size` | 缓冲区大小(字节) | `8192` |
+| `--buffer-size` | 缓冲区大小(字节) | `65536` |
 | `--server-name` | 服务器名称（踢出/状态消息显示） | `Minecraft Server` |
 | `--log-level` | 日志级别 | `INFO` |
 | `--log-file` | 日志文件路径 | 仅控制台 |

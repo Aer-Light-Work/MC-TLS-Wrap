@@ -65,6 +65,40 @@ Homepage = "https://github.com/your-repo/tls-wrap"
 Repository = "https://github.com/your-repo/tls-wrap"
 Issues = "https://github.com/your-repo/tls-wrap/issues"
 
+# ── pixi 支持（pixi 直接读取 pyproject 的 [tool.pixi] 段）──
+# 环境: default=核心+证书工具, quic=再加 QUIC, dev=开发全量
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+
+[tool.pixi.pypi-dependencies]
+tls-wrap = { path = ".", editable = true }
+
+[tool.pixi.environments]
+default = { features = ["cert"], solve-group = "default" }
+quic = { features = ["cert", "quic"], solve-group = "default" }
+dev = { features = ["cert", "quic", "dev"], solve-group = "default" }
+
+[tool.pixi.feature.cert.pypi-dependencies]
+cryptography = ">=41.0.0"
+
+[tool.pixi.feature.quic.pypi-dependencies]
+aioquic = ">=1.0.0"
+
+[tool.pixi.feature.dev.pypi-dependencies]
+pytest = ">=7.0"
+mypy = ">=1.0"
+ruff = ">=0.1.0"
+
+[tool.pixi.tasks]
+server = "python main_server.py"
+client = "python main_client.py"
+quic-server = "python main_quic_server.py"
+quic-client = "python main_quic_client.py"
+test = "python -m pytest"
+lint = "python -m ruff check tls_wrapper quic_wrapper cert_tool identity_tool main_server.py main_client.py main_quic_client.py main_quic_server.py tests"
+typecheck = "python -m mypy tls_wrapper quic_wrapper"
+
 [tool.setuptools.packages.find]
 include = ["tls_wrapper*", "cert_tool*", "quic_wrapper*", "identity_tool*"]
 

@@ -50,29 +50,54 @@ TLS-Wrap/
 
 ## 快速开始
 
-### 1. 安装
+### 1. 安装与运行
+
+项目元数据集中在 `pyproject.toml`，支持 **uv**（推荐）、**pixi**、传统 **pip** 三种方式，任选其一。
+
+> 核心代理功能不需要额外依赖（Python 3.11+ 自带 `ssl` 模块），`cryptography` 仅用于证书生成工具，`aioquic ≥ 1.0` 仅用于 QUIC 模式。
+
+**方式一：uv（推荐，快速）**
 
 ```bash
-# 安装核心（无额外依赖）
-pip install .
+uv sync --all-extras          # 创建 .venv 并安装全部可选依赖（含 dev）
+uv sync --extra cert          # 仅核心 + 证书工具
+uv sync --extra quic          # 核心 + QUIC 支持
 
-# 安装含证书生成工具
-pip install ".[cert]"
-
-# 开发模式安装
-pip install -e ".[dev]"
+# 运行（uv run 自动使用项目 .venv）
+uv run python main_server.py --cert certs/server.crt --key certs/server.key
+uv run python main_client.py -s example.com:25565
+uv run pytest                 # 测试
+uv run ruff check . && uv run mypy tls_wrapper quic_wrapper   # 静态检查
 ```
 
-> 核心代理功能不需要额外依赖（Python 3.11+ 自带 `ssl` 模块），`cryptography` 仅用于证书生成工具。
+**方式二：pixi（conda 环境管理，自带 Python 与任务编排）**
 
-### 安装 QUIC 支持
+pixi 直接读取 `pyproject.toml` 的 `[tool.pixi]` 段，无需额外配置文件。
+预定义环境：`default`（核心+证书工具）/ `quic`（+ QUIC）/ `dev`（开发全量）。
 
 ```bash
-pip install ".[quic]"      # 含 QUIC 支持
-pip install ".[all]"       # 含所有功能
+pixi run server -- --cert certs/server.crt --key certs/server.key   # 任务 + 透传参数
+pixi run client -- -s example.com:25565
+pixi run quic-server -- --cert certs/server.crt --key certs/server.key
+pixi run -e dev test         # pytest（dev 环境）
+pixi run -e dev lint         # ruff
+pixi run -e dev typecheck    # mypy
+
+pixi shell -e quic     # 进入对应环境的交互 shell
+pixi run -e dev python main_server.py --help   # 指定环境直接执行命令
 ```
 
-> QUIC 模式需要 `aioquic ≥ 1.0` 库（基于 UDP + TLS 1.3）。
+可用任务列表见 `pixi task list`（server / client / quic-server / quic-client / test / lint / typecheck）。
+
+**方式三：pip（传统虚拟环境）**
+
+```bash
+pip install .                 # 仅核心
+pip install ".[cert]"         # + 证书生成工具
+pip install ".[quic]"         # + QUIC 支持
+pip install ".[all]"          # + 所有功能
+pip install -e ".[dev]"       # 开发模式
+```
 
 ### 2. 生成证书
 

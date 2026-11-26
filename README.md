@@ -168,6 +168,80 @@ python main_client.py --help
 | `--log-level` | 日志级别 | `INFO` |
 | `--log-file` | 日志文件路径 | 仅控制台 |
 
+> 以上 `--cert`/`--key` 等连接类参数在提供 `--config` 时会被忽略（改用配置文件）。
+
+### 多隧道配置文件（frp 风格）
+
+单条命令行只能描述一条 `listen→target` 隧道。若要像 frp 一样在一个进程里
+同时托管多条隧道（不同端口 / 不同证书 / 各自的身份映射），使用 TOML 配置文件：
+
+```bash
+# 服务器：一个进程托管 lobby(25565) + minigame(25575) 两条隧道
+python main_server.py --config config.example.toml
+
+# 客户端：本地开多个口，分别 TLS 连到不同远程服务器
+python main_client.py --config config.example.client.toml
+```
+
+- 格式为 TOML，使用 Python 3.11+ 内置 `tomllib` 解析，**零第三方依赖**。
+- 结构：可选 `[log]` + 可选 `[defaults]` + 一个或多个 `[[tunnel]]`。
+- 优先级：`[[tunnel]]` 内的键 ＞ `[defaults]` 内的键 ＞ 内置默认值。
+- `--log-level` / `--log-file` 可覆盖配置文件 `[log]`；其余连接类参数在 `--config` 下失效。
+- 每条隧道拥有**独立的 SSLContext、监听端口与（服务器侧）身份映射**；共享同一优雅关闭信号。
+- 完整可运行示例见仓库根目录 [`config.example.toml`](config.example.toml)。
+
+**服务器 `[[tunnel]]` 键：**
+
+| 键 | 说明 | 必填 |
+|----|------|------|
+| `name` | 隧道名（日志/错误定位用） | 否（默认 `tunnel-N`） |
+| `listen` / `target` | 本端 TLS 监听 / 后端明文地址 `host:port` | 是 |
+| `cert` / `key` | TLS 证书 / 私钥 | 是 |
+| `mutual_tls` / `client_ca` | 启用 mTLS / 客户端验证 CA | 否 |
+| `identity_map` | 该隧道独立的身份映射 JSON | 否 |
+| `proxy_protocol` | 向后端发送 PPv2 头部 | 否 |
+| `server_name` | 明文探测/踢出消息展示名 | 否 |
+| `allow_anonymous_ping` | 允许无证书 Ping 服务器列表 | 否（默认 true） |
+| `buffer_size` / `connect_timeout` | 中继缓冲区 / 后端连接超时 | 否（可用 `[defaults]`） |
+
+**客户端 `[[tunnel]]` 键：**
+
+| 键 | 说明 | 必填 |
+|----|------|------|
+| `name` | 隧道名 | 否 |
+| `listen` / `target` | 本地明文监听 / 远程 TLS 服务器 | 是 |
+| `ca_cert` | 验证服务器证书的 CA | 与 `ignore_server_cert_check` 二选一 |
+| `client_cert` / `client_key` | mTLS 出示的客户端证书 | 否 |
+| `sni` | 覆盖 TLS SNI（默认用 target 主机名） | 否 |
+| `ignore_server_cert_check` | 跳过服务器证书校验（不安全） | 否 |
+| `buffer_size` / `connect_timeout` | 同服务器 | 否 |
+
+**示例（服务器两条隧道）：**
+
+```toml
+[defaults]
+buffer_size = 65536
+
+[[tunnel]]
+name = "lobby"
+listen = "0.0.0.0:25565"
+target = "127.0.0.1:25565"
+cert = "certs/server.crt"
+key  = "certs/server.key"
+mutual_tls = true
+client_ca = "certs/ca.crt"
+identity_map = "identity_map.json"
+server_name = "Lobby"
+
+[[tunnel]]
+name = "minigame"
+listen = "0.0.0.0:25575"
+target = "127.0.0.1:25575"
+cert = "certs/minigame.crt"
+key  = "certs/minigame.key"
+server_name = "Minigame"
+```
+
 ### Proxy Protocol v2
 
 当服务器启用 `--proxy-protocol` 时，TLS Wrapper 会在转发连接到后端 Minecraft 服务器前发送 Proxy Protocol v2 头部。

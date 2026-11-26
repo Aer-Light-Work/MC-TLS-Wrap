@@ -165,6 +165,10 @@ python main_server.py \
   --identity-map ./identity_map.json
 ```
 
+> **多隧道模式：** 使用 `--config` 时，身份映射改为每条隧道的 `identity_map`
+> 键（见 README「多隧道配置文件」与 `config.example.toml`）。每条隧道拥有**独立的
+> IdentityStore 实例**，互不影响——即不同监听端口可绑定各自的证书→用户映射。
+
 ### 步骤 5: 启动客户端
 
 ```bash

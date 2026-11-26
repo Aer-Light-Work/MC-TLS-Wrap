@@ -1,0 +1,70 @@
+# TLS Wrapper —— frp 风格多隧道配置示例
+#
+# 用法:
+#   服务器:  python main_server.py --config config.example.toml
+#   客户端:  python main_client.py --config config.example.client.toml
+#
+# 优先级:  [[tunnel]] 内的键  >  [defaults] 内的键  >  内置默认值
+# 提供 --config 时，命令行中的连接类参数被忽略；--log-level/--log-file 仍可覆盖 [log]。
+#
+# 注意: 本示例展示 SERVER 模式。CLIENT 模式示例见文件末尾注释块
+#       （模式由启动入口决定: main_server.py=server, main_client.py=client）。
+
+[log]
+level = "INFO"            # DEBUG / INFO / WARNING / ERROR
+# file = "logs/tls-server.log"   # 不填则仅输出到控制台
+
+# 对所有隧道生效的默认值（可被单条隧道覆盖）；不允许出现 name/listen/target
+[defaults]
+buffer_size = 65536       # 64KB，减少系统调用、匹配 TLS 记录大小
+connect_timeout = 10.0    # 后端 TCP 连接超时（秒）
+
+# ── 隧道 1: 大厅（启用 mTLS + 身份映射 + Proxy Protocol） ──
+[[tunnel]]
+name = "lobby"
+listen = "0.0.0.0:25565"          # 本隧道对外 TLS 监听
+target = "127.0.0.1:25565"        # 转发到的后端明文 Minecraft 服务器
+cert = "certs/server.crt"         # server 模式必填
+key  = "certs/server.key"         # server 模式必填
+mutual_tls = true                 # 要求客户端提供证书
+client_ca = "certs/ca.crt"        # 验证客户端证书所用 CA
+identity_map = "identity_map.json"  # 证书指纹 → Minecraft 用户 绑定
+proxy_protocol = true             # 向后端发送 PPv2 头部（传递真实 IP）
+server_name = "Lobby"             # 明文探测/踢出消息中展示的名字
+allow_anonymous_ping = true       # 允许无证书客户端查询服务器列表(Ping)
+
+# ── 隧道 2: 小游戏服（仅 TLS，不同端口，无身份验证） ──
+[[tunnel]]
+name = "minigame"
+listen = "0.0.0.0:25575"
+target = "127.0.0.1:25575"
+cert = "certs/minigame.crt"
+key  = "certs/minigame.key"
+server_name = "Minigame"
+buffer_size = 131072              # 单独覆盖本隧道缓冲区
+
+# ════════════════════════════════════════════════════════════
+# CLIENT 模式示例（保存到另一个文件，用 main_client.py 启动）
+# ════════════════════════════════════════════════════════════
+#
+# [log]
+# level = "INFO"
+#
+# [defaults]
+# buffer_size = 65536
+#
+# # 本地监听明文 → TLS 隧道连到远程 wrapper server
+# [[tunnel]]
+# name = "lobby"
+# listen = "127.0.0.1:25565"           # Minecraft 客户端连接这个本地口
+# target = "play.example.com:25565"    # 远程 TLS Wrapper 服务器地址
+# ca_cert = "certs/ca.crt"             # 用于验证服务器证书
+# # sni = "play.example.com"           # 需要覆盖 SNI 时指定（默认用 target 主机名）
+#
+# [[tunnel]]
+# name = "minigame"
+# listen = "127.0.0.1:25575"
+# target = "mg.example.com:25575"
+# client_cert = "certs/my.crt"         # mTLS: 向服务器出示的客户端证书
+# client_key  = "certs/my.key"
+# ignore_server_cert_check = false     # true 则跳过服务器证书校验(不安全)

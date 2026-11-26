@@ -13,9 +13,9 @@ import time
 
 import pytest
 
-from tls_wrapper.config import AppConfig, TunnelSpec
 import tls_wrapper.proxy as P
-from tls_wrapper.minecraft_protocol import write_varint, write_string
+from tls_wrapper.config import AppConfig, TunnelSpec
+from tls_wrapper.minecraft_protocol import write_string, write_varint
 
 CERT = "certs/server.crt"
 KEY = "certs/server.key"

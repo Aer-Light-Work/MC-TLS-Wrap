@@ -9,7 +9,7 @@ Minecraft协议处理模块
 - 踢出/状态/乒乓数据包构建
 - peek_handshake: 不消费数据的握手包窥探
 
-用于检测明文Minecraft连接并提示用户使用TLS-Wrap。
+用于检测明文Minecraft连接并提示用户使用MC-TLS-Wrap。
 """
 
 import json
@@ -334,8 +334,8 @@ LOGIN_START_PACKET_ID = 0x00
 
 KICK_MESSAGE_TEMPLATE = (
     "§c{server_name}\n"
-    "§7此服务器需要 TLS-Wrap 加密连接\n"
-    "§ePlease use TLS-Wrap client to connect"
+    "§7此服务器需要 MC-TLS-Wrap 加密连接\n"
+    "§ePlease use MC-TLS-Wrap client to connect"
 )
 
 
@@ -415,13 +415,13 @@ PING_REQUEST_PACKET_ID = 0x01
 def _make_status_json(server_name: str) -> str:
     """构造状态查询响应的 JSON 字符串"""
     component = {
-        "version": {"name": "TLS-Wrap Required", "protocol": -1},
+        "version": {"name": "MC-TLS-Wrap Required", "protocol": -1},
         "players": {"max": 0, "online": 0},
         "description": {
             "text": (
                 f"§4● §c{server_name}\n"
-                f"§7此服务器需要 TLS-Wrap 加密连接\n"
-                f"Please use TLS-Wrap client to connect§4 ●"
+                f"§7此服务器需要 MC-TLS-Wrap 加密连接\n"
+                f"Please use MC-TLS-Wrap client to connect§4 ●"
             )
         },
     }

@@ -1341,7 +1341,7 @@ packages:
   size: 387535
   timestamp: 1786599623274
 - pypi: ./
-  name: tls-wrap
+  name: mc-tls-wrap
   requires_dist:
   - cryptography>=41.0.0 ; extra == 'cert'
   - aioquic>=1.0.0 ; extra == 'quic'

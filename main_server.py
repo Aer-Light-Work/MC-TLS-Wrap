@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TLS Wrapper 服务器入口
+MC-TLS-Wrap 服务器入口
 
 监听TLS加密连接，解密后转发到本地Minecraft服务器。
 可选支持Proxy Protocol v2向后端传递真实客户端IP。
@@ -28,7 +28,7 @@ def main() -> None:
     setup_logging(config.log)
 
     logger = get_logger("main")
-    logger.info("TLS Wrapper 服务器启动中...")
+    logger.info("MC-TLS-Wrap 服务器启动中...")
 
     # 注册信号处理器，实现优雅关闭
     try:

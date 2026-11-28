@@ -1,4 +1,4 @@
-# TLS Wrapper —— frp 风格多隧道配置示例
+# MC-TLS-Wrap —— frp 风格多隧道配置示例
 #
 # 用法:
 #   服务器:  python main_server.py --config config.example.toml
@@ -58,7 +58,7 @@ buffer_size = 131072              # 单独覆盖本隧道缓冲区
 # [[tunnel]]
 # name = "lobby"
 # listen = "127.0.0.1:25565"           # Minecraft 客户端连接这个本地口
-# target = "play.example.com:25565"    # 远程 TLS Wrapper 服务器地址
+# target = "play.example.com:25565"    # 远程 MC-TLS-Wrap 服务器地址
 # ca_cert = "certs/ca.crt"             # 用于验证服务器证书
 # # sni = "play.example.com"           # 需要覆盖 SNI 时指定（默认用 target 主机名）
 #

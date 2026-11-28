@@ -1,4 +1,4 @@
-# TLS Wrapper for Minecraft
+# MC-TLS-Wrap for Minecraft
 
 为 Minecraft TCP 明文流量添加 TLS 1.3 加密层的工具。
 
@@ -6,10 +6,10 @@
 
 ```
 客户端侧：
-  Minecraft客户端 → [本地明文TCP] → TLS Wrapper Client → [TLS隧道]
+  Minecraft客户端 → [本地明文TCP] → MC-TLS-Wrap Client → [TLS隧道]
 
 服务器侧：
-  [TLS隧道] → TLS Wrapper Server → [明文TCP] → Minecraft服务器
+  [TLS隧道] → MC-TLS-Wrap Server → [明文TCP] → Minecraft服务器
 ```
 
 ## 特性
@@ -24,7 +24,7 @@
 ## 项目结构
 
 ```
-TLS-Wrap/
+MC-TLS-Wrap/
 ├── tls_wrapper/               # TLS 核心库
 │   ├── __init__.py
 │   ├── config.py              # 配置管理和 CLI 参数解析
@@ -186,7 +186,7 @@ python main_client.py --help
 
 | 参数 | 说明 | 默认值 |
 |------|------|--------|
-| `-s, --server` | 远程 TLS Wrapper 服务器 | (必填) |
+| `-s, --server` | 远程 MC-TLS-Wrap 服务器 | (必填) |
 | `-l, --listen` | 本地监听地址和端口 | `127.0.0.1:25565` |
 | `--ca-cert` | CA 证书路径（验证服务器） | 系统默认 CA |
 | `--ignore-server-cert-check` | 跳过服务器证书验证 | 禁用 |
@@ -272,7 +272,7 @@ server_name = "Minigame"
 
 ### Proxy Protocol v2
 
-当服务器启用 `--proxy-protocol` 时，TLS Wrapper 会在转发连接到后端 Minecraft 服务器前发送 Proxy Protocol v2 头部。
+当服务器启用 `--proxy-protocol` 时，MC-TLS-Wrap 会在转发连接到后端 Minecraft 服务器前发送 Proxy Protocol v2 头部。
 
 **支持场景：**
 - Velocity / BungeeCord 等代理需要获取玩家真实 IP
@@ -293,9 +293,9 @@ server_name = "Minigame"
 ```
 玩家PC:                              服务器:
 ┌─────────────┐                     ┌──────────────────────────┐
-│ MC 客户端   │──明文TCP──→         │ TLS Wrapper Server       │
+│ MC 客户端   │──明文TCP──→         │ MC-TLS-Wrap Server       │
 │             │                     │   │                      │
-│ TLS Wrapper │──TLS隧道──→         │   ↓                      │
+│ MC-TLS-Wrap │──TLS隧道──→         │   ↓                      │
 │ Client      │                     │ MC Server (25565)        │
 │             │←──TLS隧道──         │                          │
 └─────────────┘                     └──────────────────────────┘
@@ -306,9 +306,9 @@ server_name = "Minigame"
 ```
 玩家PC:                              服务器:
 ┌─────────────┐                     ┌──────────────────────────┐
-│ MC 客户端   │──明文TCP──→         │ TLS Wrapper Server       │
+│ MC 客户端   │──明文TCP──→         │ MC-TLS-Wrap Server       │
 │             │                     │   │  + Proxy Protocol v2  │
-│ TLS Wrapper │──TLS隧道──→         │   ↓                      │
+│ MC-TLS-Wrap │──TLS隧道──→         │   ↓                      │
 │ Client      │                     │ Velocity/BungeeCord      │
 │             │←──TLS隧道──         │   ↓                      │
 └─────────────┘                     │ MC Server                │
@@ -356,7 +356,7 @@ python main_client.py \
 
 ### 证书身份认证 (Certificate-Bound Identity)
 
-TLS Wrapper 可以将 mTLS 证书绑定到具体的 Minecraft 用户名或 UUID，实现更安全的身份验证。
+MC-TLS-Wrap 可以将 mTLS 证书绑定到具体的 Minecraft 用户名或 UUID，实现更安全的身份验证。
 
 **核心原理：** 每个玩家的 X.509 客户端证书的 SHA-256 指纹作为不可伪造的身份标识，
 通过 `identity_map.json` 映射到允许的用户名/UUID，在 Login Start 阶段拦截验证。
@@ -491,15 +491,15 @@ python main_quic_client.py \
 
 ## 明文连接检测
 
-TLS Wrapper 服务器会自动检测连接类型：
+MC-TLS-Wrap 服务器会自动检测连接类型：
 
 - **TLS 连接（首字节 0x16）**：正常 TLS 代理流程，加密后转发到后端 MC 服务器
-- **明文连接**：检测 Minecraft 握手包，提示用户使用 TLS-Wrap
+- **明文连接**：检测 Minecraft 握手包，提示用户使用 MC-TLS-Wrap
 
-当客户端直接以明文 TCP 连接时（未使用 TLS-Wrap 客户端），服务器会：
+当客户端直接以明文 TCP 连接时（未使用 MC-TLS-Wrap 客户端），服务器会：
 
-1. **服务器列表 Ping**：返回自定义状态信息，告知服务器需要 TLS-Wrap
-2. **登录请求**：发送踢出数据包（Login Disconnect），提示使用 TLS-Wrap
+1. **服务器列表 Ping**：返回自定义状态信息，告知服务器需要 MC-TLS-Wrap
+2. **登录请求**：发送踢出数据包（Login Disconnect），提示使用 MC-TLS-Wrap
 
 踢出消息内容可通过 `--server-name` 自定义。
 
@@ -509,8 +509,8 @@ Minecraft 服务器端口被浏览器直接访问时，通常只会得到"无法
 开启本功能后，服务器会复用**同一套证书与端口**，通过 **ALPN** 自动区分两类客户端：
 
 - **浏览器**（TLS 握手中协商 `http/1.1`）→ 返回一个 HTTPS 提示网页：说明这是一个
-  受 TLS-Wrap 保护的 Minecraft 服务器，需要使用 TLS-Wrap 客户端连接
-- **TLS Wrapper 客户端**（不发送 ALPN）→ 照常走 Minecraft TLS 代理流程，互不影响
+  受 MC-TLS-Wrap 保护的 Minecraft 服务器，需要使用 MC-TLS-Wrap 客户端连接
+- **MC-TLS-Wrap 客户端**（不发送 ALPN）→ 照常走 Minecraft TLS 代理流程，互不影响
 
 ```bash
 # 命令行（单隧道）
@@ -544,7 +544,7 @@ server_name = "Lobby"     # 提示页展示的服务器名
 - 自签名证书适合内网/个人使用，公网环境建议使用正规 CA 证书
 - 客户端可配置 `--ca-cert` 验证服务器证书，防止中间人攻击
 - 启用 `--mutual-tls` 可确保只有持有有效客户端证书的用户才能连接
-- 明文连接检测会自动踢除非 TLS-Wrap 客户端并给出使用提示
+- 明文连接检测会自动踢除非 MC-TLS-Wrap 客户端并给出使用提示
 
 ## 许可证
 

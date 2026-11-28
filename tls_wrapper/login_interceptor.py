@@ -1,7 +1,7 @@
 """
 登录拦截器模块 (Login Interceptor)
 
-在 TLS Wrapper 服务器端拦截 Minecraft 登录流程，验证客户端证书
+在 MC-TLS-Wrap 服务器端拦截 Minecraft 登录流程，验证客户端证书
 与声明的用户名/UUID 是否匹配 identity_map 中的身份绑定。
 
 工作流程:

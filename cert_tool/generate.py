@@ -43,7 +43,7 @@ class CertificateConfig:
     """证书配置"""
     # 主题信息
     common_name: str = "localhost"           # 通用名称 (CN)
-    organization: str = "TLS-Wrap"           # 组织 (O)
+    organization: str = "MC-TLS-Wrap"           # 组织 (O)
     organization_unit: str = "Development"   # 组织单位 (OU)
     country: str = "CN"                      # 国家 (C)
     state: str = ""                          # 省/州 (ST)
@@ -645,7 +645,7 @@ def parse_args() -> argparse.Namespace:
 
     # 主题信息
     parser.add_argument("--cn", "--common-name", default="localhost", help="通用名称")
-    parser.add_argument("--org", "--organization", default="TLS-Wrap", help="组织名称")
+    parser.add_argument("--org", "--organization", default="MC-TLS-Wrap", help="组织名称")
     parser.add_argument("--ou", "--organizational-unit", default="Development", help="组织单位")
     parser.add_argument("-c", "--country", default="CN", help="国家代码")
 

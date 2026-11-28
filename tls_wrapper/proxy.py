@@ -1,8 +1,8 @@
 """
 核心代理逻辑模块
 
-实现TLS Wrapper的代理服务器核心功能，包括:
-- 客户端模式: 本地监听明文TCP，通过TLS连接到远程TLS Wrapper服务器
+实现MC-TLS-Wrap的代理服务器核心功能，包括:
+- 客户端模式: 本地监听明文TCP，通过TLS连接到远程MC-TLS-Wrap服务器
 - 服务器模式: 监听TLS连接，解密后转发到本地Minecraft服务器
 
 支持 frp 风格多隧道：AppConfig.tunnels 中的每条 TunnelSpec 拥有独立的
@@ -261,9 +261,9 @@ def _pump(a: socket.socket, b: socket.socket, tag: str, buffer_size: int) -> Non
 
 def run_client(config: AppConfig) -> None:
     """
-    运行TLS Wrapper客户端（多隧道 supervisor）
+    运行MC-TLS-Wrap客户端（多隧道 supervisor）
 
-    对每条隧道：本地监听明文TCP，通过TLS加密转发到远程TLS Wrapper服务器。
+    对每条隧道：本地监听明文TCP，通过TLS加密转发到远程MC-TLS-Wrap服务器。
 
     数据流:
     MC客户端 → [本地明文TCP] → TLS客户端 → [TLS隧道] → TLS服务器(MC服务器)
@@ -311,7 +311,7 @@ def run_client(config: AppConfig) -> None:
             th.start()
             threads.append(th)
 
-        logger.info("TLS Wrapper 客户端已启动，隧道数: %d", len(listeners))
+        logger.info("MC-TLS-Wrap 客户端已启动，隧道数: %d", len(listeners))
 
         while not _shutdown.is_set():
             _shutdown.wait(1.0)
@@ -378,7 +378,7 @@ def _handle_client_connection(
     remote_sock = None
 
     try:
-        # 连接到远程TLS Wrapper服务器（自动支持IPv4/IPv6）
+        # 连接到远程MC-TLS-Wrap服务器（自动支持IPv4/IPv6）
         remote_sock = create_outgoing_socket(
             tunnel.target_host, tunnel.target_port, timeout=tunnel.connect_timeout
         )
@@ -418,7 +418,7 @@ def _handle_client_connection(
 
 def run_server(config: AppConfig) -> None:
     """
-    运行TLS Wrapper服务器（多隧道 supervisor）
+    运行MC-TLS-Wrap服务器（多隧道 supervisor）
 
     对每条隧道：监听TLS加密连接，解密后转发到本地Minecraft服务器，
     可选发送Proxy Protocol v2头部传递客户端真实IP，可独立配置身份映射。
@@ -476,7 +476,7 @@ def run_server(config: AppConfig) -> None:
             th.start()
             threads.append(th)
 
-        logger.info("TLS Wrapper 服务器已启动，隧道数: %d，当前连接数: %d",
+        logger.info("MC-TLS-Wrap 服务器已启动，隧道数: %d，当前连接数: %d",
                     len(listeners), counter.value)
 
         while not _shutdown.is_set():
@@ -560,7 +560,7 @@ def _handle_server_connection(
             tls_server_sock = wrap_socket_server(raw_sock, ssl_context)
             logger.info("[%s] TLS握手成功", tag)
 
-            # HTTPS 状态提示页：浏览器会协商 ALPN=http/1.1，TLS Wrapper 客户端不发送 ALPN
+            # HTTPS 状态提示页：浏览器会协商 ALPN=http/1.1，MC-TLS-Wrap 客户端不发送 ALPN
             if tunnel.https_status_page and tls_server_sock.selected_alpn_protocol() == "http/1.1":
                 serve_status_page(tls_server_sock, tunnel.server_name)
                 return
@@ -672,7 +672,7 @@ def _handle_plaintext_connection(
     """
     处理明文（非TLS）Minecraft连接
 
-    当客户端直接以明文TCP连接时（未使用TLS-Wrap客户端）：
+    当客户端直接以明文TCP连接时（未使用MC-TLS-Wrap客户端）：
     - 检测Minecraft握手包
     - 如果握手包表明是状态查询（服务器列表Ping），返回提示信息的响应
     - 如果握手包表明是登录请求，发送踢出消息
@@ -704,7 +704,7 @@ def _handle_plaintext_connection(
             # 状态查询 → 返回提示信息
             handle_status_ping(raw_sock, server_name=tunnel.server_name)
         elif handshake.is_login():
-            # 登录请求 → 踢出提示使用TLS-Wrap
+            # 登录请求 → 踢出提示使用MC-TLS-Wrap
             send_kick(raw_sock, server_name=tunnel.server_name)
         else:
             logger.debug("[%s] 未知握手状态: %d", tag, handshake.next_state)

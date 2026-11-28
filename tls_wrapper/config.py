@@ -272,15 +272,15 @@ def load_config_file(path: str, mode: str) -> AppConfig:
 def parse_client_args(args: Optional[List[str]] = None) -> AppConfig:
     """解析客户端命令行参数（支持 --config 多隧道，或合成单隧道）。"""
     parser = argparse.ArgumentParser(
-        prog="tls-wrapper-client",
-        description="Minecraft TLS Wrapper - 客户端模式"
+        prog="mc-tls-wrap-client",
+        description="Minecraft MC-TLS-Wrap - 客户端模式"
     )
 
     parser.add_argument(
         "--config",
         help="TOML 配置文件路径（多隧道模式；提供时忽略下列连接参数）"
     )
-    parser.add_argument("-s", "--server", help="远程TLS Wrapper服务器地址 (host:port)")
+    parser.add_argument("-s", "--server", help="远程MC-TLS-Wrap服务器地址 (host:port)")
     parser.add_argument("-l", "--listen", default="127.0.0.1:25565",
                         help="本地监听地址 (默认: 127.0.0.1:25565)")
     parser.add_argument("--ca-cert", help="CA证书文件路径（用于验证服务器证书）")
@@ -327,8 +327,8 @@ def parse_client_args(args: Optional[List[str]] = None) -> AppConfig:
 def parse_server_args(args: Optional[List[str]] = None) -> AppConfig:
     """解析服务器命令行参数（支持 --config 多隧道，或合成单隧道）。"""
     parser = argparse.ArgumentParser(
-        prog="tls-wrapper-server",
-        description="Minecraft TLS Wrapper - 服务器模式"
+        prog="mc-tls-wrap-server",
+        description="Minecraft MC-TLS-Wrap - 服务器模式"
     )
 
     parser.add_argument(

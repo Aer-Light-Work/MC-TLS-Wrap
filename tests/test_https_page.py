@@ -2,7 +2,7 @@
 tests/test_https_page.py — HTTPS 状态提示页测试。
 
 覆盖：HTML 构建/转义、配置项（CLI 与 TOML）、真实 TLS 回环双路径：
-浏览器(ALPN=http/1.1) → 提示页；TLS Wrapper 风格客户端(无 ALPN) → 正常代理转发。
+浏览器(ALPN=http/1.1) → 提示页；MC-TLS-Wrap 风格客户端(无 ALPN) → 正常代理转发。
 """
 
 import socket
@@ -35,7 +35,7 @@ class TestPageBuild:
     def test_contains_name_and_hint(self):
         html = build_status_page("MyWorld").decode("utf-8")
         assert "MyWorld" in html
-        assert "TLS-Wrap" in html
+        assert "MC-TLS-Wrap" in html
         assert "Minecraft" in html
 
     def test_escapes_server_name(self):
@@ -160,7 +160,7 @@ class TestHttpsPageEndToEnd:
             cleanup()
 
     def test_no_alpn_client_uses_proxy_path(self):
-        """无 ALPN 的 TLS Wrapper 风格客户端：数据透传到后端并被 echo 回来，而非收到提示页。"""
+        """无 ALPN 的 MC-TLS-Wrap 风格客户端：数据透传到后端并被 echo 回来，而非收到提示页。"""
         cleanup = self._start_stack(https_page=True, server_name="TestWorld")
         try:
             s, alpn = _browser_client(self.PORT, "127.0.0.1", None)

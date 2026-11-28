@@ -1,7 +1,7 @@
 """
 身份映射管理工具
 
-提供命令行界面，用于管理 TLS Wrapper 的身份映射文件 (identity_map.json)。
+提供命令行界面，用于管理 MC-TLS-Wrap 的身份映射文件 (identity_map.json)。
 
 支持的操作:
   - show:  从证书文件提取 SHA-256 指纹

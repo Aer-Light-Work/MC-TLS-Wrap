@@ -311,6 +311,44 @@ wheels = [
 ]
 
 [[package]]
+name = "mc-tls-wrap"
+version = "1.0.0"
+source = { editable = "." }
+
+[package.optional-dependencies]
+all = [
+    { name = "aioquic" },
+    { name = "cryptography" },
+]
+cert = [
+    { name = "cryptography" },
+]
+dev = [
+    { name = "aioquic" },
+    { name = "cryptography" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+quic = [
+    { name = "aioquic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aioquic", marker = "extra == 'all'", specifier = ">=1.0.0" },
+    { name = "aioquic", marker = "extra == 'dev'", specifier = ">=1.0.0" },
+    { name = "aioquic", marker = "extra == 'quic'", specifier = ">=1.0.0" },
+    { name = "cryptography", marker = "extra == 'all'", specifier = ">=41.0.0" },
+    { name = "cryptography", marker = "extra == 'cert'", specifier = ">=41.0.0" },
+    { name = "cryptography", marker = "extra == 'dev'", specifier = ">=41.0.0" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.0" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.1.0" },
+]
+provides-extras = ["cert", "quic", "all", "dev"]
+
+[[package]]
 name = "mypy"
 version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -500,44 +538,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/61/87/ad52e2c582c0f0e7f
 wheels = [
     { url = "https://files.pythonhosted.org/packages/93/eb/2433e1af4ff903499144de4846569fb3300b816179ae99a03c2f011b666a/service_identity-26.1.0-py3-none-any.whl", hash = "sha256:68c32dadbb69135fb951077677e07cd7f6031020f3a8c8f47a28cda8a0742118", size = 11370, upload-time = "2026-05-30T12:04:53.911Z" },
 ]
-
-[[package]]
-name = "tls-wrap"
-version = "1.0.0"
-source = { editable = "." }
-
-[package.optional-dependencies]
-all = [
-    { name = "aioquic" },
-    { name = "cryptography" },
-]
-cert = [
-    { name = "cryptography" },
-]
-dev = [
-    { name = "aioquic" },
-    { name = "cryptography" },
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-quic = [
-    { name = "aioquic" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aioquic", marker = "extra == 'all'", specifier = ">=1.0.0" },
-    { name = "aioquic", marker = "extra == 'dev'", specifier = ">=1.0.0" },
-    { name = "aioquic", marker = "extra == 'quic'", specifier = ">=1.0.0" },
-    { name = "cryptography", marker = "extra == 'all'", specifier = ">=41.0.0" },
-    { name = "cryptography", marker = "extra == 'cert'", specifier = ">=41.0.0" },
-    { name = "cryptography", marker = "extra == 'dev'", specifier = ">=41.0.0" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.1.0" },
-]
-provides-extras = ["cert", "quic", "all", "dev"]
 
 [[package]]
 name = "typing-extensions"

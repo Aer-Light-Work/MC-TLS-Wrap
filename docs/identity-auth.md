@@ -1,6 +1,6 @@
 # 证书身份认证 (Certificate-Bound Identity)
 
-> 本文档介绍 TLS Wrapper 的证书身份认证系统。  
+> 本文档介绍 MC-TLS-Wrap 的证书身份认证系统。  
 > 该系统将 mTLS 从「传输层身份验证」提升到「应用层身份绑定」，
 > 每个玩家的 X.509 客户端证书即为其 Minecraft 账号的数字身份凭证。
 
@@ -30,11 +30,11 @@
 
 ### 解决方案
 
-TLS Wrapper 的证书身份认证系统通过以下方式解决此问题：
+MC-TLS-Wrap 的证书身份认证系统通过以下方式解决此问题：
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│               TLS Wrapper (CBI 模式)                  │
+│               MC-TLS-Wrap (CBI 模式)                  │
 │                                                      │
 │  1. TLS 握手层                                        │
 │     └ 验证客户端证书（mTLS）                            │
@@ -66,7 +66,7 @@ TLS Wrapper 的证书身份认证系统通过以下方式解决此问题：
 ```
 Alice (证书: alice.crt, 指纹: sha256_aaaa...)
   │
-  ├── TCP 连接到 TLS Wrapper 服务器
+  ├── TCP 连接到 MC-TLS-Wrap 服务器
   │
   ├── TLS 1.3 握手
   │   ├── 服务器出示 server.crt
@@ -117,7 +117,7 @@ Eve (证书: eve.crt, 指纹: sha256_eeee...)
 
 ### 前提条件
 
-- 已安装 TLS Wrapper（含 `cryptography` 依赖）
+- 已安装 MC-TLS-Wrap（含 `cryptography` 依赖）
 - 已启用 mTLS（服务器端有 CA，每个客户端有证书）
 
 ### 步骤 1: 生成客户端证书
@@ -449,9 +449,9 @@ class MojangResolver(UUIDResolver):
 
 ### 明文连接检测（非 TLS 连接）
 
-当客户端直接以明文 TCP 连接时（未使用 TLS-Wrap 客户端），服务器会：
-- 服务器列表 Ping：返回提示信息，告知需要 TLS-Wrap
-- 登录请求：发送踢出消息，提示使用 TLS-Wrap
+当客户端直接以明文 TCP 连接时（未使用 MC-TLS-Wrap 客户端），服务器会：
+- 服务器列表 Ping：返回提示信息，告知需要 MC-TLS-Wrap
+- 登录请求：发送踢出消息，提示使用 MC-TLS-Wrap
 
 ---
 
@@ -482,4 +482,4 @@ class MojangResolver(UUIDResolver):
 ### 热重载
 
 支持在服务器运行时监控 `identity_map.json` 文件变化并自动重新加载，
-无需重启 TLS Wrapper 服务。
+无需重启 MC-TLS-Wrap 服务。

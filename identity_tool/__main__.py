@@ -207,7 +207,7 @@ def main() -> None:
     """CLI 主入口"""
     parser = argparse.ArgumentParser(
         prog="identity-tool",
-        description="TLS Wrapper 身份映射管理工具",
+        description="MC-TLS-Wrap 身份映射管理工具",
     )
     parser.add_argument(
         "--map",

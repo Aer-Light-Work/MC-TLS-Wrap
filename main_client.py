@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-TLS Wrapper 客户端入口
+MC-TLS-Wrap 客户端入口
 
-在本地监听明文TCP连接，通过TLS加密转发到远程TLS Wrapper服务器。
+在本地监听明文TCP连接，通过TLS加密转发到远程MC-TLS-Wrap服务器。
 
 使用方法:
     python main_client.py -s <远程服务器地址:端口>
@@ -27,7 +27,7 @@ def main() -> None:
     setup_logging(config.log)
 
     logger = get_logger("main")
-    logger.info("TLS Wrapper 客户端启动中...")
+    logger.info("MC-TLS-Wrap 客户端启动中...")
 
     try:
         # 运行客户端

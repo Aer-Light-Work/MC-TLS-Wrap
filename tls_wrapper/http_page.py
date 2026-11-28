@@ -21,7 +21,7 @@ _PAGE_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{name} — TLS-Wrap  protected</title>
+<title>{name} — MC-TLS-Wrap  protected</title>
 <style>
   body {{ margin:0; min-height:100vh; display:flex; align-items:center;
          justify-content:center; background:#12141c; color:#e8eaf0;
@@ -40,11 +40,11 @@ _PAGE_TEMPLATE = """<!DOCTYPE html>
   <div class="card">
     <h1>⛏️ <span class="mc">{name}</span></h1>
     <p>这是一个 <strong>Minecraft Java 版服务器</strong>，已启用
-       <strong>TLS-Wrap</strong> 加密隧道。<br>
+       <strong>MC-TLS-Wrap</strong> 加密隧道。<br>
        浏览器无法直接游玩——请使用 Minecraft 客户端，并安装
-       TLS-Wrap 客户端连接本服务器。</p>
-    <p class="en">This is a Minecraft server protected by TLS-Wrap.<br>
-       Please connect with the Minecraft client via a TLS-Wrap client.</p>
+       MC-TLS-Wrap 客户端连接本服务器。</p>
+    <p class="en">This is a Minecraft server protected by MC-TLS-Wrap.<br>
+       Please connect with the Minecraft client via a MC-TLS-Wrap client.</p>
     <div class="badge">TLS 1.3 · Minecraft Java Edition</div>
   </div>
 </body>
@@ -94,7 +94,7 @@ def serve_status_page(ssl_sock: socket.socket, server_name: str) -> None:
             f"Content-Length: {len(body)}\r\n"
             "Cache-Control: no-store\r\n"
             "Connection: close\r\n"
-            "Server: TLS-Wrap\r\n"
+            "Server: MC-TLS-Wrap\r\n"
             "\r\n"
         ).encode("ascii")
         ssl_sock.sendall(head + body)

@@ -1,7 +1,7 @@
 """
 Proxy Protocol v2 实现模块
 
-实现 HAProxy Proxy Protocol v2 协议，用于在TLS Wrapper服务器向后端
+实现 HAProxy Proxy Protocol v2 协议，用于在MC-TLS-Wrap服务器向后端
 （Minecraft服务器或Velocity/BungeeCord）传递真实客户端IP地址。
 
 协议规范参考: https://www.haproxy.org/download/2.8/doc/proxy-protocol.txt

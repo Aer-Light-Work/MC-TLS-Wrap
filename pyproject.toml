@@ -3,14 +3,14 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tls-wrap"
+name = "mc-tls-wrap"
 version = "1.0.0"
 description = "为 Minecraft TCP 明文流量添加 TLS 1.3 加密层"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
 authors = [
-    {name = "TLS-Wrap Contributors"}
+    {name = "Lagrange", email = "Aer_shou@outlook.com"}
 ]
 keywords = ["minecraft", "tls", "proxy", "encryption"]
 classifiers = [
@@ -52,18 +52,18 @@ dev = [
 
 [project.scripts]
 # TLS 命令行入口点
-tls-wrap-client = "main_client:main"
-tls-wrap-server = "main_server:main"
-tls-cert-tool = "cert_tool.generate:main"
-tls-identity-tool = "identity_tool.__main__:main"
+mc-tls-wrap-client = "main_client:main"
+mc-tls-wrap-server = "main_server:main"
+mc-tls-cert-tool = "cert_tool.generate:main"
+mc-tls-identity-tool = "identity_tool.__main__:main"
 # QUIC 命令行入口点
 quic-wrap-client = "main_quic_client:main"
 quic-wrap-server = "main_quic_server:main"
 
 [project.urls]
-Homepage = "https://github.com/your-repo/tls-wrap"
-Repository = "https://github.com/your-repo/tls-wrap"
-Issues = "https://github.com/your-repo/tls-wrap/issues"
+Homepage = "https://github.com/Aer-Light-Work/MC-TLS-Wrap"
+Repository = "https://github.com/Aer-Light-Work/MC-TLS-Wrap"
+Issues = "https://github.com/Aer-Light-Work/MC-TLS-Wrap/issues"
 
 # ── pixi 支持（pixi 直接读取 pyproject 的 [tool.pixi] 段）──
 # 环境: default=核心+证书工具, quic=再加 QUIC, dev=开发全量
@@ -72,7 +72,7 @@ channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
 
 [tool.pixi.pypi-dependencies]
-tls-wrap = { path = ".", editable = true }
+mc-tls-wrap = { path = ".", editable = true }
 
 [tool.pixi.environments]
 default = { features = ["cert"], solve-group = "default" }

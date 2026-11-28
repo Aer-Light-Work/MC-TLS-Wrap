@@ -34,7 +34,7 @@ def create_ssl_context_server(certfile: str, keyfile: str,
         allow_anonymous_ping: 是否允许无证书客户端进行服务器列表查询（Ping）。
                                默认 True；关闭后 TLS 层即强制要求客户端证书。
         enable_https_page: 是否启用 HTTPS 状态提示页。开启后通过 ALPN 区分
-                           浏览器（协商 http/1.1 → 返回提示页）与 TLS Wrapper
+                           浏览器（协商 http/1.1 → 返回提示页）与 MC-TLS-Wrap
                            客户端（无 ALPN → 正常 Minecraft 代理流程）。
 
     Returns:
@@ -87,7 +87,7 @@ def create_ssl_context_server(certfile: str, keyfile: str,
 
         if enable_https_page:
             # 仅广告 http/1.1：浏览器据此协商后返回静态提示页；
-            # TLS Wrapper 客户端不发送 ALPN，握手照常通过且 selected_alpn_protocol() 为 None。
+            # MC-TLS-Wrap 客户端不发送 ALPN，握手照常通过且 selected_alpn_protocol() 为 None。
             context.set_alpn_protocols(["http/1.1"])
             if mutual_tls and not allow_anonymous_ping:
                 # 强制客户端证书会挡住无证书的浏览器；降级为 OPTIONAL，

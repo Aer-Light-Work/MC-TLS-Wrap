@@ -193,7 +193,7 @@ class TestTemplates:
         """KICK_MESSAGE_TEMPLATE 中 {server_name} 应被正确替换"""
         msg = KICK_MESSAGE_TEMPLATE.format(server_name="My Server")
         assert "My Server" in msg
-        assert "TLS-Wrap" in msg
+        assert "MC-TLS-Wrap" in msg
         # 换行符是真换行（\n），不是字面 \\n
         assert "\n" in msg
 
@@ -218,7 +218,7 @@ class TestTemplates:
         """_make_status_json 应生成合法 JSON"""
         json_str = _make_status_json("Test Server")
         parsed = json.loads(json_str)
-        assert parsed["version"]["name"] == "TLS-Wrap Required"
+        assert parsed["version"]["name"] == "MC-TLS-Wrap Required"
         assert "Test Server" in parsed["description"]["text"]
         # 确保 description text 中有换行
         assert "\n" in parsed["description"]["text"]

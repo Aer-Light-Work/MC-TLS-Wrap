@@ -4,6 +4,7 @@
 #   服务器:  python main_server.py --config config.example.toml
 #   客户端:  python main_client.py --config config.example.client.toml
 #
+# 说明: 本项目为个人兴趣项目，高度借助 AI Agent 辅助开发；本文档亦由 Agent 编写，内容可能不准确，请以实际代码与测试为准。
 # 优先级:  [[tunnel]] 内的键  >  [defaults] 内的键  >  内置默认值
 # 提供 --config 时，命令行中的连接类参数被忽略；--log-level/--log-file 仍可覆盖 [log]。
 #
